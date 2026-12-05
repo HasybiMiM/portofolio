@@ -243,5 +243,47 @@ document.addEventListener('click', (e) => {
 });
 
 window.addEventListener('popstate', () => go(location.href, false));
+/* ============ Efek kedalaman (versi ringan) ============ */
+const TILT = '.link-card, .cert-card';
+let tilted = null;
+let fxFrame = 0;
 
+const clearTilt = () => {
+  if (!tilted) return;
+  tilted.style.removeProperty('--rx');
+  tilted.style.removeProperty('--ry');
+  tilted = null;
+};
+
+function tiltAt(e) {
+  const el = e.target.closest?.(TILT) ?? null;
+  if (tilted && tilted !== el) clearTilt();
+  tilted = el;
+  if (!el) return;
+
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  el.style.setProperty('--rx', `${(-y * 5).toFixed(2)}deg`);
+  el.style.setProperty('--ry', `${(x * 5).toFixed(2)}deg`);
+}
+
+if (matchMedia('(pointer: fine)').matches && !reduceMotion.matches) {
+  const depth = document.querySelector('.depth');
+  const spot = document.querySelector('.spot');
+
+  document.addEventListener('pointermove', (e) => {
+    cancelAnimationFrame(fxFrame);
+    fxFrame = requestAnimationFrame(() => {
+      // variabel hanya diset di elemen kecil, bukan di root halaman
+      depth?.style.setProperty('--px', ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
+      depth?.style.setProperty('--py', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+      spot?.style.setProperty('--mx', `${e.clientX}px`);
+      spot?.style.setProperty('--my', `${e.clientY}px`);
+      tiltAt(e);
+    });
+  });
+
+  document.documentElement.addEventListener('mouseleave', clearTilt);
+}
 initPage();

@@ -75,7 +75,7 @@
       'about'    => ['About',    'Profil dan latar belakangku'],
       'projects' => ['Projects', 'Proyek yang pernah kubuat'],
       'skills'   => ['Skills',   'Kemampuan dan levelnya'],
-      'certificates' => ['Certs',    'Sertifikat dan pencapaian'],
+      'certificates' => ['Certificates',    'Sertifikat dan pencapaian'],
       'contact'  => ['Contact',  'Hubungi dan temukan aku'],
     ];
   @endphp

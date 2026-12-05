@@ -6,9 +6,10 @@
 @php
   // ===== Edit data di sini =====
   $name     = 'Hasybi';
-  $tagline  = 'Mahasiswa Informatika · Pembelajar Pemrograman';
+  $tagline  = 'Hasybi Muhammad Irfan Maulana ';
   $bio      = 'Mahasiswa semester 1 Teknik Informatika di UIN Sunan Gunung Djati Bandung. Sedang belajar membangun aplikasi lewat proyek C++, aplikasi parkir sekolah, dan game, serta pernah menjalani PKL di PT Neuronworks.';
-  $photo    = 'images/foto.jpg'; // contoh: 'images/foto.jpg' (file ditaruh di folder public/images)
+  $photo    = 'images/foto.jpg'; // contoh: 'images/foto.jpg' (file di folder public/images)
+  $stats    = [['Semester', '1'], ['Proyek', '3'], ['Sertifikat', '6']];
   $facts    = [
     'Kampus'   => 'UIN Sunan Gunung Djati Bandung',
     'Jurusan'  => 'Teknik Informatika',
@@ -21,14 +22,14 @@
   ];
 @endphp
 
-<x-screen title="About" sub="Profil">
-  <div class="grid items-start gap-10 md:grid-cols-[minmax(14rem,20rem)_1fr]">
+<x-screen title="About" sub="Profil" no="01">
+  <div class="grid items-start gap-12 md:grid-cols-[minmax(15rem,22rem)_1fr]">
 
-    {{-- Potret --}}
-    <div class="mx-auto w-full max-w-xs">
-      <div style="filter: drop-shadow(10px 10px 0 rgba(4, 18, 95, 0.75));">
-        <div class="aspect-[3/4] overflow-hidden bg-linear-to-br from-cyan to-deep"
-             style="clip-path: polygon(0 0, 100% 0, 100% 90%, 88% 100%, 0 100%);">
+    {{-- Kiri: potret + nama + statistik --}}
+    <div>
+      <div class="portrait">
+        <div class="portrait-img aspect-[3/4] overflow-hidden bg-linear-to-br from-cyan to-deep"
+             style="clip-path: polygon(0 0, 100% 0, 100% 92%, 86% 100%, 0 100%);">
           @if ($photo && file_exists(public_path($photo)))
             <img src="{{ asset($photo) }}" alt="Foto {{ $name }}" class="h-full w-full object-cover">
           @else
@@ -38,48 +39,57 @@
           @endif
         </div>
       </div>
-      <p class="tag mt-6 text-2xl">{{ $name }}</p>
+
+      <p class="name-big">{{ $name }}</p>
+
+      <ul class="mt-6 flex flex-wrap gap-3">
+        @foreach ($stats as [$label, $value])
+          <li class="stat"><b>{{ $value }}</b><span>{{ $label }}</span></li>
+        @endforeach
+      </ul>
     </div>
 
-    {{-- Isi --}}
-    <div class="flex flex-col gap-8">
+    {{-- Kanan --}}
+    <div class="flex flex-col gap-10">
       <p class="tag w-fit text-xl sm:text-2xl">{{ $tagline }}</p>
 
-      <div class="panel p-6">
-        <p class="text-lg leading-relaxed">{{ $bio }}</p>
-      </div>
+      <p class="speech">{{ $bio }}</p>
 
-      <dl class="grid grid-cols-2 gap-4">
-        @foreach ($facts as $label => $value)
-          <div class="glass px-4 py-3 {{ $loop->first ? 'col-span-2' : '' }}">
-            <dt class="text-xs italic text-foam">{{ $label }}</dt>
-            <dd class="font-display text-lg font-black uppercase italic leading-tight">{{ $value }}</dd>
-          </div>
-        @endforeach
-      </dl>
+      <section>
+        <h2 class="label">Data diri</h2>
+        <dl>
+          @foreach ($facts as $label => $value)
+            <div class="fact">
+              <dt>{{ $label }}</dt>
+              <dd>{{ $value }}</dd>
+            </div>
+          @endforeach
+        </dl>
+      </section>
 
-      <div>
-        <h2 class="mb-3 font-display text-sm font-black uppercase italic text-foam">Minat</h2>
+      <section>
+        <h2 class="label">Minat</h2>
         <ul class="flex flex-wrap gap-2">
           @foreach ($interests as $i)
             <li class="chip">{{ $i }}</li>
           @endforeach
         </ul>
-      </div>
+      </section>
 
-      <div>
-        <h2 class="mb-4 font-display text-sm font-black uppercase italic text-foam">Pencapaian</h2>
-        <ol class="relative flex flex-col gap-5 border-l-2 border-cyan/40 pl-6">
+      <section>
+        <h2 class="label">Pencapaian</h2>
+        <ol class="flex flex-col gap-6">
           @foreach ($timeline as [$year, $title, $desc])
-            <li class="relative">
-              <span class="absolute -left-[1.95rem] top-1.5 h-3 w-3 -skew-x-12 bg-cyan"></span>
-              <p class="text-xs font-bold italic text-foam">{{ $year }}</p>
-              <p class="font-display text-lg font-black uppercase italic">{{ $title }}</p>
-              <p class="text-sm text-paper/80">{{ $desc }}</p>
+            <li class="milestone">
+              <span class="yr">{{ $year }}</span>
+              <div>
+                <p class="font-display text-lg font-black uppercase italic">{{ $title }}</p>
+                <p class="text-sm text-paper/80">{{ $desc }}</p>
+              </div>
             </li>
           @endforeach
         </ol>
-      </div>
+      </section>
     </div>
 
   </div>

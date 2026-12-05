@@ -5,7 +5,7 @@
 @section('content')
 @php
   // ===== Edit data di sini =====
-  // file       : nama file di folder public/certificates/ (file yang belum ada tidak apa-apa)
+  // file       : path di folder public/ (PDF, JPG, PNG, atau WEBP)
   // id         : nomor/ID sertifikat (opsional)
   // credential : link verifikasi online (opsional)
   // issuer/year: isi kalau sudah tahu, biarkan null kalau belum
@@ -66,10 +66,17 @@
     ],
   ];
 
+  // Folder gambar pratinjau untuk sertifikat PDF (nama gambar = nama PDF, ekstensi .jpg/.png/.webp)
+  $thumbDir = 'sertifikat/thumbs';
+
   $categories = array_values(array_unique(array_column($certs, 'category')));
+  $palette    = ['#18c8ff', '#8aeaff', '#3f8cff', '#ffffff', '#9a8cff'];
+
+  // asset() yang aman untuk nama file berspasi
+  $assetUrl = fn ($path) => asset(implode('/', array_map('rawurlencode', explode('/', $path))));
 @endphp
 
-<x-screen title="Certificates" sub="Sertifikat">
+<x-screen title="Certificates" sub="Sertifikat" no="04">
 
   {{-- Filter --}}
   <div class="mb-8 flex flex-wrap items-center gap-3">
@@ -81,39 +88,53 @@
   </div>
 
   {{-- Kartu --}}
-  <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    @foreach ($certs as $c)
+  <ul class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+    @foreach ($certs as $idx => $c)
       @php
         $hasFile = !empty($c['file']) && file_exists(public_path($c['file']));
         $ext     = $hasFile ? strtolower(pathinfo($c['file'], PATHINFO_EXTENSION)) : null;
         $isImage = $hasFile && in_array($ext, ['jpg', 'jpeg', 'png', 'webp']);
-        $url     = $c['credential'] ?: ($hasFile ? asset($c['file']) : null);
-        $meta    = collect([$c['issuer'], $c['year']])->filter()->implode(' · ');
+
+        // Gambar pratinjau: file itu sendiri kalau gambar, atau gambar di folder thumbs untuk PDF
+        $thumb = $isImage ? $c['file'] : null;
+        if ($hasFile && !$isImage) {
+          $base = pathinfo($c['file'], PATHINFO_FILENAME);
+          foreach (['jpg', 'jpeg', 'png', 'webp'] as $e) {
+            if (file_exists(public_path("{$thumbDir}/{$base}.{$e}"))) {
+              $thumb = "{$thumbDir}/{$base}.{$e}";
+              break;
+            }
+          }
+        }
+
+        $url  = $c['credential'] ?: ($hasFile ? $assetUrl($c['file']) : null);
+        $meta = collect([$c['issuer'], $c['year']])->filter()->implode(' · ');
+        $cc   = $palette[array_search($c['category'], $categories) % count($palette)];
       @endphp
 
       <li data-cert="{{ $c['category'] }}">
-        <article class="panel cert-card flex h-full flex-col">
+        <article class="cert" style="--cc: {{ $cc }}">
 
-          <div class="relative aspect-[4/3] overflow-hidden bg-linear-to-br from-cyan to-deep">
-            @if ($isImage)
-              <img src="{{ asset($c['file']) }}" alt="Sertifikat {{ $c['title'] }}" class="h-full w-full object-cover" loading="lazy">
+          <div class="cert-media">
+            @if ($thumb)
+              <img src="{{ $assetUrl($thumb) }}" alt="Sertifikat {{ $c['title'] }}" class="h-full w-full object-cover object-top" loading="lazy">
             @else
               <span class="absolute inset-0 flex items-center justify-center font-display text-8xl font-black italic text-paper/30">
                 {{ $ext === 'pdf' ? 'PDF' : strtoupper(mb_substr($c['title'], 0, 1)) }}
               </span>
             @endif
+            <span class="cert-no">{{ sprintf('%02d', $idx + 1) }}</span>
             <span class="tag absolute left-0 top-3 text-xs">{{ $c['category'] }}</span>
           </div>
 
-          <div class="flex flex-1 flex-col gap-1 p-5">
-            <h2 class="font-display text-xl font-black uppercase italic leading-tight tracking-tighter">{{ $c['title'] }}</h2>
+          <div class="flex flex-1 flex-col gap-1 p-5 pt-3">
+            <h2 class="cert-title">{{ $c['title'] }}</h2>
             @if ($meta)
-              <p class="text-sm">{{ $meta }}</p>
+              <p class="text-sm text-foam">{{ $meta }}</p>
             @endif
             @if (!empty($c['id']))
-              <p class="text-xs italic text-ink/60">ID: {{ $c['id'] }}</p>
+              <p class="text-xs italic text-paper/60">ID: {{ $c['id'] }}</p>
             @endif
-
             @if ($url)
               <a href="{{ $url }}" target="_blank" rel="noopener" class="btn btn-alt mt-4 w-fit text-sm">Lihat</a>
             @endif
